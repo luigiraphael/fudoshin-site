@@ -96,8 +96,8 @@ progress{width:100%;height:14px;accent-color:var(--red)}#login{display:grid;gap:
 </style>
 <section class="black band"><div class="wrap head" style="margin-bottom:0"><h1>Painel de fotos</h1><button class="btn line" id="sair" hidden>Sair</button></div></section>
 <section class="band soft"><div class="wrap">
-<form id="login" hidden><h2>Entrar</h2><label>E-mail<input id="lEmail" type="email" autocomplete="username" required></label><label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label><button class="btn">Entrar</button><p id="lOut" role="alert"></p></form>
-<div id="area" hidden><div class="steps"><p id="demo" class="note"><b>Modo de teste:</b> as fotos ficam só neste navegador e ninguém mais as vê. No site definitivo, o painel pede e-mail e senha.</p>
+<form id="login" hidden><h2>Entrar</h2><label>Usuário<input id="lEmail" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Senha<input id="lSenha" type="password" autocomplete="current-password" required></label><button class="btn">Entrar</button><p id="lOut" role="alert"></p></form>
+<div id="area" hidden><div class="steps"><p id="demo" class="note"><b>Modo de teste:</b> as fotos ficam só neste navegador e ninguém mais as vê. No site definitivo, o painel pede usuário e senha.</p>
 <label>Álbum<select id="album"></select></label>
 <div id="drop"><h2>Escolha as fotos e pronto</h2><input id="files" type="file" accept="image/*" multiple hidden><button class="btn" id="pick" type="button">Escolher fotos</button><p>Pode escolher várias de uma vez ou arrastar para cá. O tamanho é ajustado sozinho.</p><p class="note">No álbum “Capa do site”, a foto mais recente vira o fundo da página inicial.</p></div>
 <p class="note">Para fotos de menores de idade, publique só com autorização dos responsáveis.</p>
@@ -194,7 +194,7 @@ async function send(list){const fs=[...list];if(busy||!fs.length)return;busy=tru
 $('pick').onclick=()=>$('files').click();$('files').onchange=e=>send(e.target.files);
 const drop=$('drop');for(const n of['dragenter','dragover'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('over')});for(const n of['dragleave','drop'])drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('over')});drop.addEventListener('drop',e=>send(e.dataTransfer.files));
 function gate(){const inside=!online||!!sess;$('login').hidden=inside;$('area').hidden=!inside;$('demo').hidden=online;$('sair').hidden=!online||!sess;$('irPainel').hidden=online&&!sess}
-$('login').onsubmit=async e=>{e.preventDefault();$('lOut').textContent='';try{await auth('password',{email:$('lEmail').value,password:$('lSenha').value});$('login').reset();gate();draw()}catch{$('lOut').textContent='E-mail ou senha não conferem.'}};
+$('login').onsubmit=async e=>{e.preventDefault();$('lOut').textContent='';try{await auth('password',{email:(u=>u.includes('@')?u:u+'@fudoshin.onrender.com')($('lEmail').value.trim().toLowerCase()),password:$('lSenha').value});$('login').reset();gate();draw()}catch{$('lOut').textContent='Usuário ou senha não conferem.'}};
 $('sair').onclick=()=>{save(null);gate();draw()};
 $('contatoForm').onsubmit=e=>{e.preventDefault();if(!SITE.whatsapp){$('cOut').textContent='Falta cadastrar o WhatsApp da academia.';return}
   const t=`Olá! Sou ${$('cNome').value} e quero marcar uma aula experimental na turma ${$('cTurma').value}. ${$('cMsg').value}`;$('cOut').replaceChildren(el('a',{className:'btn',target:'_blank',rel:'noopener',href:`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(t)}`,textContent:'Abrir conversa no WhatsApp'}))};
